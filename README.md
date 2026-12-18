@@ -31,6 +31,75 @@ A dark, minimal Windows desktop reminder app themed around FNaF 3 Springtrap, bu
 ## Installation and Setup
 
 1. Clone the repository:
-   ```powershell
-   git clone [https://github.com/aagnesh067/springtrap-reminder.git](https://github.com/aagnesh067/springtrap-reminder.git)
-   cd springtrap-reminder
+
+    git clone https://github.com/aagnesh067/springtrap-reminder.git
+    cd springtrap-reminder
+
+2. Install dependencies:
+
+    pip install -r requirements.txt
+
+3. Run the app:
+
+    python springtrap.py
+
+Or run silently with no console window:
+
+    pythonw springtrap.py
+
+## Time Input Formats
+
+| Input Example | Meaning |
+| :--- | :--- |
+| `5` | 5 minutes from now |
+| `0.5` | 30 seconds from now |
+| `30s` | 30 seconds from now |
+| `10s` | 10 seconds from now |
+| `21:30` | Next occurrence of 9:30:00 PM (24-hour clock) |
+| `21:30:45` | Next occurrence of 9:30:45 PM (rolls over to tomorrow if already passed) |
+
+## Controls and Shortcuts
+
+- Enter — Add a task from either input box.
+- Test Scare — Preview the GIF animation, shake, and audio immediately.
+- X (Window Close) — Hides the app to the Windows system tray (does not quit).
+- Tray Menu — Right-click the Springtrap icon near your clock for Open Window, Test Scare, or Quit.
+- Esc (during alert) — Stops audio and dismisses the active reminder popup.
+- Quit (footer button) — Fully exits the app, stops audio, and removes the tray icon.
+
+## Customization
+
+Edit the tweakable knobs at the top of `springtrap.py`:
+
+    GIF_NAME = "jumpscare.gif"
+    ICON_IMAGE_CANDIDATES = ("apg52iyugfth1.jpg", "springtrap.png", "jumpscare.gif")
+    SOUND_CANDIDATES = ("alert.mp3", "alert.wav", "alert.ogg")
+    SHOW_GIF = True           # Set to False for audio-only + compact alert card
+    MAX_HEIGHT_RATIO = 0.72   # GIF height relative to screen height
+    SHAKE_PX = 18             # Shake intensity during GIF jumpscare
+    SNOOZE_MINUTES = 1        # Snooze delay in minutes
+    VOLUME = 0.9              # Audio volume (0.0 to 1.0)
+    LOCK_PORT = 47291         # Prevents duplicate instances running at once
+
+## Run Automatically on Windows Startup
+
+Run this in PowerShell (adjust the folder path if you cloned it somewhere else):
+
+    $pyw = (Get-Command pythonw.exe).Source
+    $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\SpringtrapReminder.lnk")
+    $shortcut.TargetPath = $pyw
+    $shortcut.Arguments = "D:\SpringtrapReminder\springtrap.py --startup"
+    $shortcut.WorkingDirectory = "D:\SpringtrapReminder"
+    $shortcut.Save()
+
+To turn off auto-start later, press `Win + R`, type `shell:startup`, and delete `SpringtrapReminder.lnk`.
+
+## Troubleshooting
+
+Already running popup — Another instance is holding port `47291`. Check your system tray (or expand the `^` arrow near the clock), or run this in PowerShell:
+
+    Stop-Process -Name pythonw -Force -ErrorAction SilentlyContinue
+
+- No sound on alert — Confirm `alert.mp3` (or `.wav` / `.ogg`) is in the same folder as `springtrap.py` and check `VOLUME`.
+- Silent failure on startup — Run `python springtrap.py` once in PowerShell or CMD to see any error message.
+- GIF looks slow or heavy — Lower `MAX_HEIGHT_RATIO` (for example, `0.5`) or set `SHOW_GIF = False` inside `springtrap.py`.
